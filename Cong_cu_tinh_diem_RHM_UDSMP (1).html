@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Công cụ Tính điểm Răng – Hàm – Mặt | UD-SMP</title>
+<style>
+  :root {
+    --bg: #f4f7f9;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #0d9488;
+    --primary-hover: #0f766e;
+    --primary-light: #ccfbf1;
+    --accent: #0284c7;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    --radius: 12px;
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-alt: #273549;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --primary: #14b8a6;
+    --primary-hover: #2dd4bf;
+    --primary-light: #134e4a;
+    --accent: #38bdf8;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 60px;
+  }
+  .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  header {
+    background: linear-gradient(135deg, #0f766e 0%, #0369a1 100%);
+    color: #fff;
+    padding: 20px 0;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .header-inner {
+    max-width: 1180px; margin: 0 auto; padding: 0 16px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .brand h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+  .brand p { font-size: 0.85rem; opacity: 0.9; margin-top: 2px; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 13px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .btn:hover { filter: brightness(0.95); }
+  .btn-header {
+    background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.28);
+  }
+  .btn-header:hover { background: rgba(255,255,255,0.26); }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+  /* Dashboard Cards */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px; margin-bottom: 20px;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 600; }
+  .stat-value { font-size: 1.85rem; font-weight: 800; margin: 4px 0; display: flex; align-items: baseline; gap: 8px; }
+  .stat-sub { font-size: 0.82rem; color: var(--text-muted); }
+  .progress-bar { height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s ease; }
+
+  /* Badges */
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 700;
+  }
+  .b-xs { background: #d1fae5; color: #065f46; }
+  .b-gioi { background: #dbeafe; color: #1e40af; }
+  .b-kha { background: #fef3c7; color: #92400e; }
+  .b-tb { background: #ffedd5; color: #9a3412; }
+  .b-yeu { background: #fee2e2; color: #991b1b; }
+  [data-theme="dark"] .b-xs { background: #064e3b; color: #6ee7b7; }
+  [data-theme="dark"] .b-gioi { background: #1e3a8a; color: #93c5fd; }
+  [data-theme="dark"] .b-kha { background: #78350f; color: #fde68a; }
+  [data-theme="dark"] .b-tb { background: #7c2d12; color: #fdba74; }
+  [data-theme="dark"] .b-yeu { background: #7f1d1d; color: #fca5a5; }
+
+  .g-ap { background: #059669; color: #fff; }
+  .g-a  { background: #10b981; color: #fff; }
+  .g-bp { background: #0284c7; color: #fff; }
+  .g-b  { background: #3b82f6; color: #fff; }
+  .g-cp { background: #d97706; color: #fff; }
+  .g-c  { background: #f59e0b; color: #fff; }
+  .g-dp { background: #ea580c; color: #fff; }
+  .g-d  { background: #f97316; color: #fff; }
+  .g-f  { background: #dc2626; color: #fff; }
+  .g-ex { background: #64748b; color: #fff; }
+
+  /* Tabs */
+  .main-tabs {
+    display: flex; gap: 8px; border-bottom: 2px solid var(--border);
+    margin-bottom: 18px; overflow-x: auto;
+  }
+  .tab-btn {
+    padding: 10px 18px; border: none; background: transparent;
+    color: var(--text-muted); font-size: 0.92rem; font-weight: 700;
+    cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px;
+    white-space: nowrap;
+  }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Semester Filter */
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
+    align-items: center; margin-bottom: 14px;
+  }
+  .sem-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 0.82rem; font-weight: 600;
+    cursor: pointer;
+  }
+  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .search-input {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 0.86rem; min-width: 220px;
+  }
+
+  /* Semester Block & Table */
+  .sem-block {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; box-shadow: var(--shadow);
+  }
+  .sem-header {
+    background: var(--surface-alt); padding: 12px 16px; border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .sem-title { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 10px; }
+  .sem-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.83rem; align-items: center; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th {
+    text-align: left; padding: 10px 12px; font-size: 0.76rem; text-transform: uppercase;
+    color: var(--text-muted); border-bottom: 1px solid var(--border); background: var(--surface);
+  }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr.is-exempt { opacity: 0.65; background: var(--surface-alt); }
+  .score-input {
+    width: 74px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--surface); color: var(--text); font-size: 0.9rem; font-weight: 600; text-align: center;
+  }
+  .score-input:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
+  .score-input:disabled { background: var(--surface-alt); cursor: not-allowed; }
+  .code-tag { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; color: var(--text-muted); }
+  .group-tag { font-size: 0.72rem; color: var(--text-muted); display: block; }
+
+  /* Calculator & Reference Panels */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .form-row { display: flex; gap: 10px; margin-bottom: 12px; align-items: center; }
+  .form-group { flex: 1; }
+  .form-group label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+  .form-group input {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); color: var(--text); font-size: 0.92rem;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+    display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: var(--radius); max-width: 440px; width: 100%;
+    padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); border: 1px solid var(--border);
+  }
+  .modal h3 { font-size: 1.05rem; margin-bottom: 12px; }
+
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.85rem; }
+  .bar-track { flex: 1; height: 14px; background: var(--surface-alt); border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; transition: width 0.3s ease; }
+
+  .text-pos { color: var(--success); font-weight: 700; }
+  .text-neg { color: var(--danger); font-weight: 700; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+    padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25); opacity: 0; transform: translateY(10px);
+    transition: all 0.2s ease; pointer-events: none; z-index: 2000;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>🦷 Công cụ Tính điểm Răng – Hàm – Mặt (195 TC)</h1>
+      <p>Trường Y Dược – Đại học Đà Nẵng • Thang điểm chuẩn A+ (4.0) / A (3.7) • Lưu offline tự động</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-header" onclick="exportData()">💾 Xuất Backup (.json)</button>
+      <button class="btn btn-header" onclick="document.getElementById('importFile').click()">📂 Nhập Backup</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn btn-header" onclick="toggleTheme()" id="themeBtn">🌙 Giao diện tối</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Dashboard -->
+  <div class="stats-grid">
+    <div class="card">
+      <div class="stat-label">GPA Tích lũy (Hệ 4)</div>
+      <div class="stat-value">
+        <span id="gpa4">0.00</span>
+        <span id="rankBadge" class="badge b-xs">Chưa có điểm</span>
+      </div>
+      <div class="stat-sub">Mục tiêu Xuất sắc: <strong>≥ 3.60</strong></div>
+    </div>
+    <div class="card">
+      <div class="stat-label">GPA Tích lũy (Hệ 10)</div>
+      <div class="stat-value"><span id="gpa10">0.00</span></div>
+      <div class="stat-sub">Ưu tiên xét học bổng khi bằng hệ 4</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Tiến độ Tín chỉ</div>
+      <div class="stat-value"><span id="doneCredits">0</span><span style="font-size:1rem;color:var(--text-muted)">/ 195 TC</span></div>
+      <div class="stat-sub" id="creditDetail">Đã chấm: 0 TC • Miễn học: 7 TC</div>
+      <div class="progress-bar"><div class="progress-fill" id="creditBar" style="width:0%"></div></div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Quỹ điểm Xuất sắc (Mốc 3.60)</div>
+      <div class="stat-value"><span id="surplusVal">0.0</span></div>
+      <div class="stat-sub" id="neededAvg">Cần TB ≥ 3.60 ở các TC còn lại</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Quỹ Học lại (Tối đa 5%)</div>
+      <div class="stat-value"><span id="retakeVal">0</span><span style="font-size:1rem;color:var(--text-muted)">/ 9 TC</span></div>
+      <div class="stat-sub" id="retakeMsg">An toàn (vượt 9 TC sẽ bị hạ bậc bằng)</div>
+    </div>
+  </div>
+
+  <!-- Main Tabs -->
+  <div class="main-tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-grades', this)">📊 Bảng điểm 12 Học kỳ</button>
+    <button class="tab-btn" onclick="switchTab('tab-calc', this)">🧮 Tính điểm cuối kỳ cần đạt</button>
+    <button class="tab-btn" onclick="switchTab('tab-ref', this)">📈 Thống kê & Bảng quy đổi</button>
+  </div>
+
+  <!-- TAB 1: BẢNG ĐIỂM -->
+  <div id="tab-grades" class="tab-panel active">
+    <div class="toolbar">
+      <div class="sem-pills" id="semPills"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input type="text" class="search-input" id="searchInput" placeholder="🔍 Tìm tên môn hoặc mã HP..." oninput="renderSemesters()">
+        <button class="btn btn-sm" onclick="resetAll()">🔄 Đặt lại dữ liệu</button>
+      </div>
+    </div>
+    <div id="semestersContainer"></div>
+  </div>
+
+  <!-- TAB 2: MÁY TÍNH ĐIỂM THÀNH PHẦN -->
+  <div id="tab-calc" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Nhập điểm thành phần & trọng số</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Trọng số Chuyên cần (%)</label>
+            <input type="number" id="wCC" value="10" min="0" max="100" oninput="calcFinalNeeded()">
+          </div>
+          <div class="form-group">
+            <label>Điểm Chuyên cần</label>
+            <input type="number" id="sCC" value="9.0" step="0.1" min="0" max="10" oninput="calcFinalNeeded()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Trọng số Giữa kỳ / TH (%)</label>
+            <input type="number" id="wGK" value="30" min="0" max="100" oninput="calcFinalNeeded()">
+          </div>
+          <div class="form-group">
+            <label>Điểm Giữa kỳ / TH</label>
+            <input type="number" id="sGK" value="8.0" step="0.1" min="0" max="10" oninput="calcFinalNeeded()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Trọng số Cuối kỳ (%)</label>
+            <input type="number" id="wCK" value="60" min="0" max="100" oninput="calcFinalNeeded()">
+          </div>
+          <div class="form-group">
+            <label>Điểm Cuối kỳ (nếu muốn tính thử)</label>
+            <input type="number" id="sCK" placeholder="VD: 8.5" step="0.1" min="0" max="10" oninput="calcFinalNeeded()">
+          </div>
+        </div>
+        <div id="weightWarn" style="font-size:0.83rem;color:var(--danger);margin-bottom:8px;display:none;">
+          ⚠️ Tổng trọng số phải bằng 100%!
+        </div>
+        <div id="calcPreview" style="padding:12px;border-radius:8px;background:var(--surface-alt);border:1px solid var(--border);font-size:0.9rem;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Điểm thi Cuối kỳ tối thiểu cần đạt</h3>
+        <table>
+          <thead>
+            <tr><th>Mục tiêu</th><th>Hệ 10</th><th>Hệ 4</th><th>Điểm thi CK cần đạt</th></tr>
+          </thead>
+          <tbody id="neededTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: THỐNG KÊ & BẢNG QUY ĐỔI -->
+  <div id="tab-ref" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Phân bổ điểm chữ hiện tại (theo Tín chỉ)</h3>
+        <div id="gradeDistBars"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Bảng quy đổi chuẩn Trường Y Dược – ĐHĐN</h3>
+        <table>
+          <thead>
+            <tr><th>Điểm Hệ 10</th><th>Điểm chữ</th><th>Hệ 4</th><th>Lệch mốc 3.60 / 1 TC</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>9.5 – 10.0</td><td><span class="badge g-ap">A+</span></td><td><strong>4.0</strong></td><td class="text-pos">+0.4</td></tr>
+            <tr><td>8.5 – 9.4</td><td><span class="badge g-a">A</span></td><td><strong>3.7</strong></td><td class="text-pos">+0.1</td></tr>
+            <tr><td>8.0 – 8.4</td><td><span class="badge g-bp">B+</span></td><td><strong>3.5</strong></td><td class="text-neg">-0.1</td></tr>
+            <tr><td>7.0 – 7.9</td><td><span class="badge g-b">B</span></td><td><strong>3.0</strong></td><td class="text-neg">-0.6</td></tr>
+            <tr><td>6.5 – 6.9</td><td><span class="badge g-cp">C+</span></td><td><strong>2.5</strong></td><td class="text-neg">-1.1</td></tr>
+            <tr><td>5.5 – 6.4</td><td><span class="badge g-c">C</span></td><td><strong>2.0</strong></td><td class="text-neg">-1.6</td></tr>
+            <tr><td>5.0 – 5.4</td><td><span class="badge g-dp">D+</span></td><td><strong>1.5</strong></td><td class="text-neg">-2.1</td></tr>
+            <tr><td>4.0 – 4.9</td><td><span class="badge g-d">D</span></td><td><strong>1.0</strong></td><td class="text-neg">-2.6</td></tr>
+            <tr><td>&lt; 4.0</td><td><span class="badge g-f">F</span></td><td><strong>0.0</strong></td><td class="text-neg">Học lại</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal tính điểm thành phần nhanh cho từng môn -->
+<div class="modal-backdrop" id="compModal">
+  <div class="modal">
+    <h3 id="modalTitle">Tính điểm học phần</h3>
+    <div class="form-row">
+      <div class="form-group"><label>Chuyên cần (%)</label><input type="number" id="mWCC" value="10"></div>
+      <div class="form-group"><label>Điểm CC</label><input type="number" id="mSCC" step="0.1" min="0" max="10" placeholder="9.0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Giữa kỳ / TH (%)</label><input type="number" id="mWGK" value="30"></div>
+      <div class="form-group"><label>Điểm GK</label><input type="number" id="mSGK" step="0.1" min="0" max="10" placeholder="8.5"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Cuối kỳ (%)</label><input type="number" id="mWCK" value="60"></div>
+      <div class="form-group"><label>Điểm CK</label><input type="number" id="mSCK" step="0.1" min="0" max="10" placeholder="8.5"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+      <button class="btn" onclick="closeModal()">Hủy</button>
+      <button class="btn btn-primary" onclick="applyModalScore()">Áp dụng điểm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Đã lưu tự động</div>
+
+<script>
+const DEFAULT_COURSES = [{"code": "PHI0001", "name": "Triết học Mác – Lênin", "credits": 3, "sem": 1, "group": "Đại cương", "exempt": false}, {"code": "SOC0005", "name": "Chủ nghĩa xã hội khoa học", "credits": 2, "sem": 1, "group": "Đại cương", "exempt": false}, {"code": "LAW0006", "name": "Pháp luật đại cương", "credits": 2, "sem": 1, "group": "Đại cương", "exempt": false}, {"code": "ENG0007", "name": "Anh văn 1", "credits": 3, "sem": 1, "group": "Đại cương", "exempt": true}, {"code": "INT0009", "name": "Tin học", "credits": 3, "sem": 1, "group": "Đại cương", "exempt": false}, {"code": "BIP2018", "name": "Lý sinh", "credits": 2, "sem": 1, "group": "Cơ sở ngành", "exempt": false}, {"code": "ANA2021", "name": "Giải phẫu 1", "credits": 3, "sem": 1, "group": "Cơ sở ngành", "exempt": false}, {"code": "POL0002", "name": "Kinh tế chính trị Mác – Lênin", "credits": 2, "sem": 2, "group": "Đại cương", "exempt": false}, {"code": "ENG0008", "name": "Anh văn 2", "credits": 4, "sem": 2, "group": "Đại cương", "exempt": true}, {"code": "CHE2015", "name": "Hóa học", "credits": 3, "sem": 2, "group": "Cơ sở ngành", "exempt": false}, {"code": "BIG2017", "name": "Sinh học và Di truyền", "credits": 3, "sem": 2, "group": "Cơ sở ngành", "exempt": false}, {"code": "ANA2022", "name": "Giải phẫu 2", "credits": 3, "sem": 2, "group": "Cơ sở ngành", "exempt": false}, {"code": "DEN2045", "name": "Giải phẫu răng 1", "credits": 3, "sem": 2, "group": "Chuyên ngành", "exempt": false}, {"code": "BIC2016", "name": "Hóa sinh", "credits": 3, "sem": 3, "group": "Cơ sở ngành", "exempt": false}, {"code": "PHY2023", "name": "Sinh lý 1", "credits": 2, "sem": 3, "group": "Cơ sở ngành", "exempt": false}, {"code": "PHY2024", "name": "Sinh lý 2", "credits": 2, "sem": 3, "group": "Cơ sở ngành", "exempt": false}, {"code": "MIC2025", "name": "Vi sinh", "credits": 3, "sem": 3, "group": "Cơ sở ngành", "exempt": false}, {"code": "PAR2026", "name": "Ký sinh trùng", "credits": 3, "sem": 3, "group": "Cơ sở ngành", "exempt": false}, {"code": "EMB2027", "name": "Mô phôi", "credits": 3, "sem": 3, "group": "Cơ sở ngành", "exempt": false}, {"code": "DEN2046", "name": "Giải phẫu răng 2", "credits": 2, "sem": 3, "group": "Chuyên ngành", "exempt": false}, {"code": "HCM0003", "name": "Tư tưởng Hồ Chí Minh", "credits": 2, "sem": 4, "group": "Đại cương", "exempt": false}, {"code": "HEA2020", "name": "Sức khỏe môi trường và sức khỏe nghề nghiệp", "credits": 2, "sem": 4, "group": "Cơ sở ngành", "exempt": false}, {"code": "ANP2028", "name": "Giải phẫu bệnh", "credits": 2, "sem": 4, "group": "Cơ sở ngành", "exempt": false}, {"code": "PAI2029", "name": "Sinh lý bệnh - Miễn dịch", "credits": 3, "sem": 4, "group": "Cơ sở ngành", "exempt": false}, {"code": "NUR2031", "name": "Điều dưỡng cơ bản", "credits": 2, "sem": 4, "group": "Cơ sở ngành", "exempt": false}, {"code": "INT2032", "name": "Nội cơ sở", "credits": 2, "sem": 4, "group": "Cơ sở ngành", "exempt": false}, {"code": "SUR2034", "name": "Ngoại cơ sở", "credits": 2, "sem": 4, "group": "Cơ sở ngành", "exempt": false}, {"code": "ETH2042", "name": "Tâm lý Y học", "credits": 1, "sem": 4, "group": "Cơ sở ngành", "exempt": false}, {"code": "HIS0004", "name": "Lịch sử Đảng Cộng Sản Việt Nam", "credits": 2, "sem": 5, "group": "Đại cương", "exempt": false}, {"code": "STA2019", "name": "Thống kê y học", "credits": 2, "sem": 5, "group": "Cơ sở ngành", "exempt": false}, {"code": "PHA2030", "name": "Dược lý", "credits": 2, "sem": 5, "group": "Cơ sở ngành", "exempt": false}, {"code": "INT2033", "name": "Nội bệnh lý", "credits": 2, "sem": 5, "group": "Cơ sở ngành", "exempt": false}, {"code": "SUR2035", "name": "Ngoại bệnh lý", "credits": 2, "sem": 5, "group": "Cơ sở ngành", "exempt": false}, {"code": "OBS2037", "name": "Sản phụ khoa", "credits": 1, "sem": 5, "group": "Cơ sở ngành", "exempt": false}, {"code": "MET2043", "name": "Phương pháp nghiên cứu khoa học", "credits": 2, "sem": 5, "group": "Cơ sở ngành", "exempt": false}, {"code": "EPI2044", "name": "Dịch tễ học", "credits": 1, "sem": 5, "group": "Cơ sở ngành", "exempt": false}, {"code": "OHB2047", "name": "Mô phôi răng miệng - Sinh học miệng", "credits": 3, "sem": 5, "group": "Chuyên ngành", "exempt": false}, {"code": "PED2036", "name": "Nhi khoa", "credits": 2, "sem": 6, "group": "Cơ sở ngành", "exempt": false}, {"code": "DME2048", "name": "Vật liệu - thiết bị nha khoa", "credits": 2, "sem": 6, "group": "Chuyên ngành", "exempt": false}, {"code": "OCL2049", "name": "Cắn khớp cơ sở", "credits": 1, "sem": 6, "group": "Chuyên ngành", "exempt": false}, {"code": "ORA2051", "name": "Chẩn đoán hình ảnh RHM 1", "credits": 1, "sem": 6, "group": "Chuyên ngành", "exempt": false}, {"code": "OMP2053", "name": "Bệnh học miệng và hàm mặt 1", "credits": 1, "sem": 6, "group": "Chuyên ngành", "exempt": false}, {"code": "ODE2062", "name": "Chữa răng nội nha 1", "credits": 2, "sem": 6, "group": "Chuyên ngành", "exempt": false}, {"code": "ODS2066", "name": "Mô phỏng lâm sàng chữa răng", "credits": 2, "sem": 6, "group": "Chuyên ngành", "exempt": false}, {"code": "PER2068", "name": "Nha chu 1", "credits": 2, "sem": 6, "group": "Chuyên ngành", "exempt": false}, {"code": "PER2069", "name": "Nha chu 2", "credits": 1, "sem": 6, "group": "Chuyên ngành", "exempt": false}, {"code": "OCL2050", "name": "Cắn khớp lâm sàng", "credits": 3, "sem": 7, "group": "Chuyên ngành", "exempt": false}, {"code": "ORA2052", "name": "Chẩn đoán hình ảnh RHM 2", "credits": 2, "sem": 7, "group": "Chuyên ngành", "exempt": false}, {"code": "OMP2054", "name": "Bệnh học miệng và hàm mặt 2", "credits": 2, "sem": 7, "group": "Chuyên ngành", "exempt": false}, {"code": "EXO2057", "name": "Nhổ răng 1", "credits": 3, "sem": 7, "group": "Chuyên ngành", "exempt": false}, {"code": "ODE2064", "name": "Chữa răng nội nha 3", "credits": 2, "sem": 7, "group": "Chuyên ngành", "exempt": false}, {"code": "ENS2067", "name": "Mô phỏng lâm sàng nội nha", "credits": 2, "sem": 7, "group": "Chuyên ngành", "exempt": false}, {"code": "FIX2077", "name": "Phục hình cố định 1", "credits": 2, "sem": 7, "group": "Chuyên ngành", "exempt": false}, {"code": "ASA2092", "name": "Giải phẫu ứng dụng và PTTH miệng hàm mặt 1", "credits": 1, "sem": 7, "group": "Chuyên ngành", "exempt": false}, {"code": "TRA2038", "name": "Y học cổ truyền", "credits": 1, "sem": 8, "group": "Cơ sở ngành", "exempt": false}, {"code": "DER2041", "name": "Da liễu", "credits": 1, "sem": 8, "group": "Cơ sở ngành", "exempt": false}, {"code": "EXO2058", "name": "Nhổ răng 2", "credits": 1, "sem": 8, "group": "Chuyên ngành", "exempt": false}, {"code": "ORS2060", "name": "Phẫu thuật trong miệng 1", "credits": 2, "sem": 8, "group": "Chuyên ngành", "exempt": false}, {"code": "PER2070", "name": "Nha chu 3", "credits": 1, "sem": 8, "group": "Chuyên ngành", "exempt": false}, {"code": "PER2071", "name": "Nha chu 4", "credits": 1, "sem": 8, "group": "Chuyên ngành", "exempt": false}, {"code": "REM2072", "name": "Phục hình tháo lắp 1", "credits": 2, "sem": 8, "group": "Chuyên ngành", "exempt": false}, {"code": "RPS2075", "name": "Mô phỏng lâm sàng phục hình tháo lắp 1", "credits": 1, "sem": 8, "group": "Chuyên ngành", "exempt": false}, {"code": "FIX2078", "name": "Phục hình cố định 2", "credits": 1, "sem": 8, "group": "Chuyên ngành", "exempt": false}, {"code": "FPS2080", "name": "Mô phỏng lâm sàng phục hình cố định", "credits": 2, "sem": 8, "group": "Chuyên ngành", "exempt": false}, {"code": "PED2081", "name": "Răng trẻ em 1", "credits": 3, "sem": 8, "group": "Chuyên ngành", "exempt": false}, {"code": "ASA2093", "name": "Giải phẫu ứng dụng và PTTH miệng hàm mặt 2", "credits": 1, "sem": 8, "group": "Chuyên ngành", "exempt": false}, {"code": "ORL2039", "name": "Tai mũi họng", "credits": 1, "sem": 9, "group": "Cơ sở ngành", "exempt": false}, {"code": "OPH2040", "name": "Mắt", "credits": 1, "sem": 9, "group": "Cơ sở ngành", "exempt": false}, {"code": "ORS2061", "name": "Phẫu thuật trong miệng 2", "credits": 1, "sem": 9, "group": "Chuyên ngành", "exempt": false}, {"code": "ODE2063", "name": "Chữa răng nội nha 2", "credits": 1, "sem": 9, "group": "Chuyên ngành", "exempt": false}, {"code": "ODE2065", "name": "Chữa răng nội nha 4", "credits": 1, "sem": 9, "group": "Chuyên ngành", "exempt": false}, {"code": "REM2073", "name": "Phục hình tháo lắp 2", "credits": 2, "sem": 9, "group": "Chuyên ngành", "exempt": false}, {"code": "RPS2076", "name": "Mô phỏng lâm sàng phục hình tháo lắp 2", "credits": 1, "sem": 9, "group": "Chuyên ngành", "exempt": false}, {"code": "PDS2083", "name": "Mô phỏng lâm sàng răng trẻ em", "credits": 2, "sem": 9, "group": "Chuyên ngành", "exempt": false}, {"code": "MFS2087", "name": "Phẫu thuật hàm mặt 1", "credits": 2, "sem": 9, "group": "Chuyên ngành", "exempt": false}, {"code": "IMP2089", "name": "Nha khoa cấy ghép", "credits": 2, "sem": 9, "group": "Chuyên ngành", "exempt": false}, {"code": "ORT2090", "name": "Chỉnh hình răng mặt 1", "credits": 1, "sem": 9, "group": "Chuyên ngành", "exempt": false}, {"code": "DNU2095", "name": "Điều dưỡng nha khoa", "credits": 2, "sem": 9, "group": "Chuyên ngành", "exempt": false}, {"code": "OMP2055", "name": "Bệnh học miệng và hàm mặt 3", "credits": 2, "sem": 10, "group": "Chuyên ngành", "exempt": false}, {"code": "REM2074", "name": "Phục hình tháo lắp 3", "credits": 1, "sem": 10, "group": "Chuyên ngành", "exempt": false}, {"code": "FIX2079", "name": "Phục hình cố định 3", "credits": 1, "sem": 10, "group": "Chuyên ngành", "exempt": false}, {"code": "PED2082", "name": "Răng trẻ em 2", "credits": 2, "sem": 10, "group": "Chuyên ngành", "exempt": false}, {"code": "PUB2084", "name": "Nha khoa công cộng 1", "credits": 1, "sem": 10, "group": "Chuyên ngành", "exempt": false}, {"code": "MFS2088", "name": "Phẫu thuật hàm mặt 2", "credits": 2, "sem": 10, "group": "Chuyên ngành", "exempt": false}, {"code": "ORT2091", "name": "Chỉnh hình răng mặt 2", "credits": 2, "sem": 10, "group": "Chuyên ngành", "exempt": false}, {"code": "GER2096", "name": "Lão nha học", "credits": 2, "sem": 10, "group": "Chuyên ngành", "exempt": false}, {"code": "EFD2098", "name": "Anh văn chuyên ngành", "credits": 4, "sem": 10, "group": "Chuyên ngành", "exempt": false}, {"code": "OMP2056", "name": "Bệnh học miệng và hàm mặt 4", "credits": 2, "sem": 11, "group": "Chuyên ngành", "exempt": false}, {"code": "EXO2059", "name": "Nhổ răng 3", "credits": 1, "sem": 11, "group": "Chuyên ngành", "exempt": false}, {"code": "PUB2085", "name": "Nha khoa công cộng 2", "credits": 2, "sem": 11, "group": "Chuyên ngành", "exempt": false}, {"code": "GEN2086", "name": "Nha khoa tổng quát", "credits": 5, "sem": 11, "group": "Chuyên ngành", "exempt": false}, {"code": "DPO2094", "name": "Tổ chức hành nghề bác sĩ răng hàm mặt", "credits": 2, "sem": 11, "group": "Chuyên ngành", "exempt": false}, {"code": "ETH2097", "name": "Y đức trong thực hành răng hàm mặt", "credits": 1, "sem": 11, "group": "Chuyên ngành", "exempt": false}, {"code": "PRA2099", "name": "Thực tế nghề nghiệp", "credits": 8, "sem": 12, "group": "Tốt nghiệp", "exempt": false}, {"code": "COM2100", "name": "Lý thuyết chuyên ngành tổng hợp", "credits": 2, "sem": 12, "group": "Tốt nghiệp", "exempt": false}, {"code": "THE2101", "name": "Khóa luận tốt nghiệp / HP tự chọn thay thế", "credits": 3, "sem": 12, "group": "Tốt nghiệp", "exempt": false}];
+const STORAGE_KEY = 'udsmp_rhm_grades_v1';
+let state = {}; // { code: { score: null|number, exempt: bool, retake: bool } }
+let currentSemFilter = '1'; // Default to HK 1 for fast focus
+let activeModalCode = null;
+
+function convertGrade(s10) {
+  if (s10 === null || s10 === '' || isNaN(s10)) return null;
+  const r = Math.round(Number(s10) * 10) / 10;
+  if (r >= 9.5) return { letter: 'A+', g4: 4.0, cls: 'g-ap', pass: true };
+  if (r >= 8.5) return { letter: 'A',  g4: 3.7, cls: 'g-a',  pass: true };
+  if (r >= 8.0) return { letter: 'B+', g4: 3.5, cls: 'g-bp', pass: true };
+  if (r >= 7.0) return { letter: 'B',  g4: 3.0, cls: 'g-b',  pass: true };
+  if (r >= 6.5) return { letter: 'C+', g4: 2.5, cls: 'g-cp', pass: true };
+  if (r >= 5.5) return { letter: 'C',  g4: 2.0, cls: 'g-c',  pass: true };
+  if (r >= 5.0) return { letter: 'D+', g4: 1.5, cls: 'g-dp', pass: true };
+  if (r >= 4.0) return { letter: 'D',  g4: 1.0, cls: 'g-d',  pass: true };
+  return { letter: 'F', g4: 0.0, cls: 'g-f', pass: false };
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      state = JSON.parse(saved);
+    } else {
+      initDefaultState();
+    }
+  } catch (e) {
+    initDefaultState();
+  }
+  // Ensure all courses exist in state
+  DEFAULT_COURSES.forEach(c => {
+    if (!state[c.code]) {
+      state[c.code] = { score: null, exempt: !!c.exempt, retake: false };
+    }
+  });
+}
+
+function initDefaultState() {
+  state = {};
+  DEFAULT_COURSES.forEach(c => {
+    state[c.code] = { score: null, exempt: !!c.exempt, retake: false };
+  });
+}
+
+function saveState(showNotice = false) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (showNotice) showToast('💾 Đã lưu dữ liệu');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function renderPills() {
+  const container = document.getElementById('semPills');
+  let html = `<button class="pill ${currentSemFilter === 'all' ? 'active' : ''}" onclick="setSemFilter('all')">Tất cả (12 HK)</button>`;
+  for (let i = 1; i <= 12; i++) {
+    html += `<button class="pill ${currentSemFilter === String(i) ? 'active' : ''}" onclick="setSemFilter('${i}')">HK ${i}</button>`;
+  }
+  container.innerHTML = html;
+}
+
+function setSemFilter(val) {
+  currentSemFilter = val;
+  renderPills();
+  renderSemesters();
+}
+
+function renderSemesters() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const container = document.getElementById('semestersContainer');
+  const semsToShow = currentSemFilter === 'all' ? [1,2,3,4,5,6,7,8,9,10,11,12] : [Number(currentSemFilter)];
+
+  let html = '';
+  semsToShow.forEach(sem => {
+    const list = DEFAULT_COURSES.filter(c => c.sem === sem && (
+      !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q)
+    ));
+    if (list.length === 0) return;
+
+    // Calc semester stats
+    let semCredits = 0, semPts4 = 0, semPts10 = 0, semTotalTC = 0;
+    DEFAULT_COURSES.filter(c => c.sem === sem).forEach(c => {
+      const st = state[c.code];
+      semTotalTC += c.credits;
+      if (!st.exempt && st.score !== null && st.score !== '') {
+        const g = convertGrade(st.score);
+        if (g) {
+          semCredits += c.credits;
+          semPts4 += g.g4 * c.credits;
+          semPts10 += Math.round(Number(st.score) * 10) / 10 * c.credits;
+        }
+      }
+    });
+    const semGpa4 = semCredits > 0 ? (semPts4 / semCredits).toFixed(2) : '—';
+    const semGpa10 = semCredits > 0 ? (semPts10 / semCredits).toFixed(2) : '—';
+    const semDiff = semCredits > 0 ? (semPts4 - semCredits * 3.6) : 0;
+    const diffStr = semCredits > 0 ? `<span class="${semDiff >= 0 ? 'text-pos' : 'text-neg'}">${semDiff >= 0 ? '+' : ''}${semDiff.toFixed(1)}</span>` : '—';
+
+    html += `
+      <div class="sem-block">
+        <div class="sem-header">
+          <div class="sem-title">
+            <span>Học kỳ ${sem} (Năm ${Math.ceil(sem/2)})</span>
+            <span class="badge b-gioi">${semTotalTC} TC</span>
+          </div>
+          <div class="sem-meta">
+            <span>GPA 4: <strong>${semGpa4}</strong></span>
+            <span>GPA 10: <strong>${semGpa10}</strong></span>
+            <span>Lệch 3.60: ${diffStr}</span>
+            <button class="btn btn-sm" onclick="quickFillSem(${sem}, 8.5)" title="Điền thử 8.5 (A) cho các môn còn trống">⚡ Giả lập A</button>
+            <button class="btn btn-sm" onclick="clearSem(${sem})" title="Xóa điểm học kỳ này">🗑️ Xóa</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:95px">Mã HP</th>
+                <th>Tên học phần</th>
+                <th style="width:55px;text-align:center">TC</th>
+                <th style="width:125px;text-align:center">Điểm hệ 10</th>
+                <th style="width:70px;text-align:center">Chữ</th>
+                <th style="width:65px;text-align:center">Hệ 4</th>
+                <th style="width:70px;text-align:center">Miễn</th>
+                <th style="width:75px;text-align:center">Học lại</th>
+              </tr>
+            </thead>
+            <tbody>
+    `;
+
+    list.forEach(c => {
+      const st = state[c.code];
+      const g = st.exempt ? null : convertGrade(st.score);
+      const badgeHtml = st.exempt
+        ? `<span class="badge g-ex">Miễn</span>`
+        : (g ? `<span class="badge ${g.cls}">${g.letter}</span>` : `<span style="color:var(--text-muted)">—</span>`);
+      const g4Html = st.exempt ? '—' : (g ? `<strong>${g.g4.toFixed(1)}</strong>` : '—');
+
+      html += `
+        <tr class="${st.exempt ? 'is-exempt' : ''}">
+          <td><span class="code-tag">${c.code}</span></td>
+          <td>
+            <strong>${c.name}</strong>
+            <span class="group-tag">${c.group}</span>
+          </td>
+          <td style="text-align:center;font-weight:700">${c.credits}</td>
+          <td style="text-align:center">
+            <div style="display:inline-flex;align-items:center;gap:4px;">
+              <input type="number" class="score-input" step="0.1" min="0" max="10"
+                value="${st.score !== null ? st.score : ''}"
+                ${st.exempt ? 'disabled' : ''}
+                placeholder="0 - 10"
+                onchange="updateScore('${c.code}', this.value)">
+              <button class="btn btn-sm" style="padding:5px 7px" ${st.exempt ? 'disabled' : ''} onclick="openModal('${c.code}', '${c.name}')" title="Tính từ điểm thành phần">🧮</button>
+            </div>
+          </td>
+          <td style="text-align:center">${badgeHtml}</td>
+          <td style="text-align:center">${g4Html}</td>
+          <td style="text-align:center">
+            <input type="checkbox" ${st.exempt ? 'checked' : ''} onchange="toggleExempt('${c.code}', this.checked)">
+          </td>
+          <td style="text-align:center">
+            <input type="checkbox" ${st.retake ? 'checked' : ''} onchange="toggleRetake('${c.code}', this.checked)">
+          </td>
+        </tr>
+      `;
+    });
+
+    html += `</tbody></table></div></div>`;
+  });
+
+  container.innerHTML = html || '<div class="card">Không tìm thấy học phần nào khớp từ khóa.</div>';
+}
+
+function updateScore(code, val) {
+  if (val === '' || val === null) {
+    state[code].score = null;
+  } else {
+    let n = parseFloat(val);
+    if (isNaN(n)) n = null;
+    else {
+      if (n < 0) n = 0;
+      if (n > 10) n = 10;
+      n = Math.round(n * 10) / 10;
+    }
+    state[code].score = n;
+  }
+  saveState();
+  updateDashboard();
+  renderSemesters();
+}
+
+function toggleExempt(code, checked) {
+  state[code].exempt = checked;
+  saveState();
+  updateDashboard();
+  renderSemesters();
+}
+
+function toggleRetake(code, checked) {
+  state[code].retake = checked;
+  saveState();
+  updateDashboard();
+}
+
+function quickFillSem(sem, scoreVal) {
+  DEFAULT_COURSES.filter(c => c.sem === sem).forEach(c => {
+    if (!state[c.code].exempt && (state[c.code].score === null || state[c.code].score === '')) {
+      state[c.code].score = scoreVal;
+    }
+  });
+  saveState(true);
+  updateDashboard();
+  renderSemesters();
+}
+
+function clearSem(sem) {
+  if (!confirm(`Xóa toàn bộ điểm đã nhập của Học kỳ ${sem}?`)) return;
+  DEFAULT_COURSES.filter(c => c.sem === sem).forEach(c => {
+    state[c.code].score = null;
+  });
+  saveState(true);
+  updateDashboard();
+  renderSemesters();
+}
+
+function resetAll() {
+  if (!confirm('Đặt lại toàn bộ bảng điểm về mặc định (Anh văn 1 & 2 được miễn)?')) return;
+  initDefaultState();
+  saveState(true);
+  updateDashboard();
+  renderSemesters();
+}
+
+function updateDashboard() {
+  let gradedTC = 0, exemptTC = 0, passedTC = 0, retakeTC = 0;
+  let totalPts4 = 0, totalPts10 = 0;
+  const dist = { 'A+':0, 'A':0, 'B+':0, 'B':0, 'C+':0, 'C':0, 'D+':0, 'D':0, 'F':0 };
+
+  DEFAULT_COURSES.forEach(c => {
+    const st = state[c.code];
+    if (st.exempt) {
+      exemptTC += c.credits;
+      passedTC += c.credits;
+      return;
+    }
+    if (st.retake) retakeTC += c.credits;
+    if (st.score !== null && st.score !== '') {
+      const g = convertGrade(st.score);
+      if (g) {
+        gradedTC += c.credits;
+        totalPts4 += g.g4 * c.credits;
+        totalPts10 += Math.round(Number(st.score) * 10) / 10 * c.credits;
+        dist[g.letter] += c.credits;
+        if (g.pass) passedTC += c.credits;
+        else if (!st.retake) retakeTC += c.credits; // Count F toward retake budget automatically
+      }
+    }
+  });
+
+  const gpa4 = gradedTC > 0 ? (totalPts4 / gradedTC) : 0;
+  const gpa10 = gradedTC > 0 ? (totalPts10 / gradedTC) : 0;
+  document.getElementById('gpa4').textContent = gpa4.toFixed(2);
+  document.getElementById('gpa10').textContent = gpa10.toFixed(2);
+
+  // Rank badge
+  const rb = document.getElementById('rankBadge');
+  if (gradedTC === 0) {
+    rb.className = 'badge b-gioi'; rb.textContent = 'Chưa có điểm';
+  } else if (gpa4 >= 3.60) {
+    rb.className = 'badge b-xs'; rb.textContent = retakeTC > 9 ? 'Giỏi (Hạ bậc >9 TC)' : 'Xuất sắc';
+  } else if (gpa4 >= 3.20) {
+    rb.className = 'badge b-gioi'; rb.textContent = 'Giỏi';
+  } else if (gpa4 >= 2.50) {
+    rb.className = 'badge b-kha'; rb.textContent = 'Khá';
+  } else if (gpa4 >= 2.00) {
+    rb.className = 'badge b-tb'; rb.textContent = 'Trung bình';
+  } else {
+    rb.className = 'badge b-yeu'; rb.textContent = 'Yếu / Kém';
+  }
+
+  // Credits progress
+  document.getElementById('doneCredits').textContent = passedTC;
+  document.getElementById('creditDetail').textContent = `Đã chấm: ${gradedTC} TC • Miễn học: ${exemptTC} TC`;
+  document.getElementById('creditBar').style.width = Math.min(100, (passedTC / 195) * 100) + '%';
+
+  // Surplus vs 3.60
+  const surplus = totalPts4 - gradedTC * 3.60;
+  const svEl = document.getElementById('surplusVal');
+  svEl.textContent = (surplus >= 0 ? '+' : '') + surplus.toFixed(1);
+  svEl.className = surplus >= 0 ? 'text-pos' : 'text-neg';
+
+  const remainingGradedTC = 195 - exemptTC - gradedTC;
+  const neededEl = document.getElementById('neededAvg');
+  if (remainingGradedTC > 0) {
+    const targetTotalPts = (195 - exemptTC) * 3.60;
+    const reqAvg = (targetTotalPts - totalPts4) / remainingGradedTC;
+    if (reqAvg > 4.0) {
+      neededEl.innerHTML = `<span class="text-neg">Cần TB ${reqAvg.toFixed(2)}/4.0 (Vượt mức tối đa)</span>`;
+    } else if (reqAvg <= 0) {
+      neededEl.innerHTML = `<span class="text-pos">Đã chắc chắn đạt mốc Xuất sắc!</span>`;
+    } else {
+      neededEl.innerHTML = `Cần TB <strong>≥ ${reqAvg.toFixed(2)}</strong> ở ${remainingGradedTC} TC còn lại`;
+    }
+  } else {
+    neededEl.textContent = 'Đã hoàn thành toàn bộ tín chỉ tính GPA';
+  }
+
+  // Retake budget
+  const rv = document.getElementById('retakeVal');
+  rv.textContent = retakeTC;
+  rv.className = retakeTC > 9 ? 'text-neg' : '';
+  document.getElementById('retakeMsg').innerHTML = retakeTC > 9
+    ? '<span class="text-neg">⚠️ Vượt quá 5% (9 TC) — bị hạ 1 bậc tốt nghiệp!</span>'
+    : `Còn dư ${9 - retakeTC} TC trước khi bị hạ bậc bằng`;
+
+  renderDistBars(dist, gradedTC);
+}
+
+function renderDistBars(dist, gradedTC) {
+  const meta = [
+    { k:'A+', cls:'g-ap', color:'#059669' },
+    { k:'A',  cls:'g-a',  color:'#10b981' },
+    { k:'B+', cls:'g-bp', color:'#0284c7' },
+    { k:'B',  cls:'g-b',  color:'#3b82f6' },
+    { k:'C+', cls:'g-cp', color:'#d97706' },
+    { k:'C',  cls:'g-c',  color:'#f59e0b' },
+    { k:'D+', cls:'g-dp', color:'#ea580c' },
+    { k:'D',  cls:'g-d',  color:'#f97316' },
+    { k:'F',  cls:'g-f',  color:'#dc2626' },
+  ];
+  let html = '';
+  meta.forEach(m => {
+    const tc = dist[m.k];
+    const pct = gradedTC > 0 ? Math.round((tc / gradedTC) * 100) : 0;
+    html += `
+      <div class="bar-row">
+        <span class="badge ${m.cls}" style="width:36px;text-align:center">${m.k}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${m.color}"></div></div>
+        <span style="width:85px;text-align:right;font-weight:600">${tc} TC (${pct}%)</span>
+      </div>
+    `;
+  });
+  document.getElementById('gradeDistBars').innerHTML = html;
+}
+
+/* Tab 2: Final Exam Calculator */
+function calcFinalNeeded() {
+  const wCC = parseFloat(document.getElementById('wCC').value) || 0;
+  const wGK = parseFloat(document.getElementById('wGK').value) || 0;
+  const wCK = parseFloat(document.getElementById('wCK').value) || 0;
+  const sCC = parseFloat(document.getElementById('sCC').value) || 0;
+  const sGK = parseFloat(document.getElementById('sGK').value) || 0;
+  const sCKRaw = document.getElementById('sCK').value;
+
+  const warn = document.getElementById('weightWarn');
+  warn.style.display = Math.abs((wCC + wGK + wCK) - 100) > 0.01 ? 'block' : 'none';
+
+  const currentPts = (sCC * wCC + sGK * wGK) / 100;
+  const preview = document.getElementById('calcPreview');
+  if (sCKRaw !== '') {
+    const sCK = parseFloat(sCKRaw) || 0;
+    const total = Math.round((currentPts + sCK * wCK / 100) * 10) / 10;
+    const g = convertGrade(total);
+    preview.innerHTML = `Điểm tổng kết dự kiến: <strong>${total.toFixed(1)}</strong> → <span class="badge ${g.cls}">${g.letter}</span> (Hệ 4: <strong>${g.g4.toFixed(1)}</strong>)`;
+  } else {
+    preview.innerHTML = `Điểm tích lũy trước thi cuối kỳ: <strong>${currentPts.toFixed(2)}</strong> / 10 (chiếm ${wCC + wGK}%)`;
+  }
+
+  const targets = [
+    { label:'A+', min10:9.45, disp:'9.5', g4:'4.0', cls:'g-ap' },
+    { label:'A',  min10:8.45, disp:'8.5', g4:'3.7', cls:'g-a' },
+    { label:'B+', min10:7.95, disp:'8.0', g4:'3.5', cls:'g-bp' },
+    { label:'B',  min10:6.95, disp:'7.0', g4:'3.0', cls:'g-b' },
+    { label:'C+', min10:6.45, disp:'6.5', g4:'2.5', cls:'g-cp' },
+    { label:'C',  min10:5.45, disp:'5.5', g4:'2.0', cls:'g-c' },
+    { label:'D (Qua môn)', min10:3.95, disp:'4.0', g4:'1.0', cls:'g-d' },
+  ];
+  let rows = '';
+  targets.forEach(t => {
+    let status = '';
+    if (wCK <= 0) {
+      status = '—';
+    } else {
+      const req = (t.min10 - currentPts) / (wCK / 100);
+      if (req > 10.0) status = `<span class="text-neg">Không thể (${req.toFixed(2)})</span>`;
+      else if (req <= 0) status = `<span class="text-pos">Đã chắc chắn đạt</span>`;
+      else status = `<strong>≥ ${req.toFixed(2)}</strong>`;
+    }
+    rows += `<tr><td><span class="badge ${t.cls}">${t.label}</span></td><td>${t.disp}</td><td>${t.g4}</td><td>${status}</td></tr>`;
+  });
+  document.getElementById('neededTableBody').innerHTML = rows;
+}
+
+/* Modal for per-course component score */
+function openModal(code, name) {
+  activeModalCode = code;
+  document.getElementById('modalTitle').textContent = `Tính điểm: ${name} (${code})`;
+  document.getElementById('mSCC').value = '';
+  document.getElementById('mSGK').value = '';
+  document.getElementById('mSCK').value = '';
+  document.getElementById('compModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('compModal').classList.remove('open');
+}
+function applyModalScore() {
+  const wCC = parseFloat(document.getElementById('mWCC').value) || 0;
+  const wGK = parseFloat(document.getElementById('mWGK').value) || 0;
+  const wCK = parseFloat(document.getElementById('mWCK').value) || 0;
+  if (Math.abs((wCC + wGK + wCK) - 100) > 0.01) {
+    alert('Tổng trọng số phải bằng 100%!');
+    return;
+  }
+  const sCC = parseFloat(document.getElementById('mSCC').value) || 0;
+  const sGK = parseFloat(document.getElementById('mSGK').value) || 0;
+  const sCK = parseFloat(document.getElementById('mSCK').value) || 0;
+  const total = Math.round(((sCC*wCC + sGK*wGK + sCK*wCK) / 100) * 10) / 10;
+  updateScore(activeModalCode, total);
+  closeModal();
+  showToast(`Đã điền điểm ${total.toFixed(1)} cho ${activeModalCode}`);
+}
+
+/* Tabs, Backup & Theme */
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `BangDiem_RHM_UDSMP_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('💾 Đã tải xuống file backup');
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      state = parsed;
+      DEFAULT_COURSES.forEach(c => {
+        if (!state[c.code]) state[c.code] = { score: null, exempt: !!c.exempt, retake: false };
+      });
+      saveState(true);
+      updateDashboard();
+      renderSemesters();
+    } catch (err) {
+      alert('File backup không hợp lệ!');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  localStorage.setItem('udsmp_theme', isDark ? 'light' : 'dark');
+  document.getElementById('themeBtn').textContent = isDark ? '🌙 Giao diện tối' : '☀️ Giao diện sáng';
+}
+
+// Init
+(function() {
+  const savedTheme = localStorage.getItem('udsmp_theme');
+  if (savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.getElementById('themeBtn').textContent = '☀️ Giao diện sáng';
+  }
+  loadState();
+  renderPills();
+  renderSemesters();
+  updateDashboard();
+  calcFinalNeeded();
+})();
+</script>
+</body>
+</html>
